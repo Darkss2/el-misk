@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noor Al-Misk | Premium Islamic Products</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Configuration for Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: {
+                            400: '#d4af37',
+                            500: '#c5a028',
+                            600: '#b08d23',
+                        },
+                        emerald: {
+                            900: '#064e3b',
+                            950: '#022c22',
+                        },
+                        cream: '#fdfbf7',
+                    },
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Lato', 'sans-serif'],
+                        arabic: ['Amiri', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Animations & Styles */
+        body {
+            background-color: #fdfbf7;
+            scroll-behavior: smooth;
+        }
+
+        .gold-text-gradient {
+            background: linear-gradient(to right, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            /* Standard property for compatibility */
+            background-clip: text;
+            -webkit-background-clip: text;
+            /* Use transparent color fallback for non-WebKit browsers */
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        /* Discount Pulse Animation */
+        @keyframes pulse-gold {
+            0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(212, 175, 55, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
+        }
+
+        .best-offer-badge {
+            animation: pulse-gold 2s infinite;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #064e3b; 
+            border-radius: 4px;
+        }
+
+        /* Modal Transitions */
+        .modal {
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .modal.visible {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        /* Islamic Pattern Overlay */
+        .pattern-bg {
+            background-color: #022c22;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4af37' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-800 antialiased relative">
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed top-5 right-5 bg-emerald-900 text-white px-6 py-4 rounded-lg shadow-2xl transform translate-x-full transition-transform duration-300 z-50 border-l-4 border-gold-400 flex items-center gap-3">
+        <i class="fas fa-check-circle text-gold-400"></i>
+        <span id="toast-message">Action Successful</span>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="bg-emerald-950 text-white shadow-lg sticky top-0 z-40">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="window.scrollTo(0,0)">
+                <i class="fas fa-kaaba text-gold-400 text-2xl"></i>
+                <h1 class="text-2xl font-serif font-bold tracking-wide">Noor <span class="text-gold-400">Al-Misk</span></h1>
+            </div>
+            
+            <div class="flex items-center gap-6">
+                <!-- Admin Toggle -->
+                <button onclick="toggleAdmin()" class="text-xs uppercase tracking-widest hover:text-gold-400 transition">
+                    <i class="fas fa-user-shield mr-1"></i> Admin
+                </button>
+                
+                <!-- Cart Trigger -->
+                <div class="relative cursor-pointer group" onclick="toggleCart()">
+                    <i class="fas fa-shopping-bag text-xl group-hover:text-gold-400 transition"></i>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-gold-500 text-emerald-950 text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="pattern-bg relative h-[500px] flex items-center justify-center text-center px-4 overflow-hidden">
+        <div class="relative z-10 max-w-3xl animate-fade-in-up">
+            <span class="text-gold-400 font-arabic text-xl mb-2 block tracking-widest">بسم الله الرحمن الرحيم</span>
+            <h2 class="text-5xl md:text-7xl font-serif text-white font-bold mb-6 leading-tight">
+                Authentic Scents <br> <span class="gold-text-gradient italic">For The Soul</span>
+            </h2>
+            <p class="text-gray-300 text-lg mb-8 font-light">
+                Discover the finest Musk, premium Prayer Mats, and Islamic essentials. 
+                <br>Delivering purity to every Wilaya in Algeria.
+            </p>
+            <a href="#products" class="bg-gold-500 hover:bg-gold-400 text-emerald-950 font-bold py-3 px-8 rounded-full transition shadow-lg hover:shadow-gold-500/50 inline-flex items-center gap-2">
+                Shop Collection <i class="fas fa-arrow-down"></i>
+            </a>
+        </div>
+        <!-- Decorative Overlay Gradient -->
+        <div class="absolute inset-0 bg-gradient-to-t from-emerald-950 via-transparent to-transparent"></div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="products" class="container mx-auto px-4 py-16">
+        <div class="text-center mb-16">
+            <h3 class="text-3xl font-serif font-bold text-emerald-950 mb-3">Our Exclusive Collection</h3>
+            <div class="h-1 w-24 bg-gold-500 mx-auto rounded-full"></div>
+        </div>
+
+        <!-- Product Grid -->
+        <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Products will be injected here via JS -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-emerald-950 text-gray-400 py-12 mt-12 border-t border-emerald-900">
+        <div class="container mx-auto px-4 text-center">
+            <i class="fas fa-kaaba text-gold-400 text-4xl mb-4"></i>
+            <p class="font-serif text-xl text-white mb-2">Noor Al-Misk</p>
+            <p class="text-sm mb-6">Purity . Tradition . Elegance</p>
+            <p class="text-xs">&copy; 2024 Noor Al-Misk Algeria. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- PRODUCT MODAL -->
+    <div id="product-modal" class="modal hidden fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col md:flex-row max-h-[90vh] md:h-auto">
+            <!-- Image Side -->
+            <div class="md:w-1/2 bg-gray-100 relative h-64 md:h-auto">
+                <img id="modal-img" src="" alt="Product Detail" class="w-full h-full object-cover">
+                <div id="modal-badge" class="absolute top-4 left-4 bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg hidden">SALE</div>
+            </div>
+            <!-- Content Side -->
+            <div class="md:w-1/2 p-8 flex flex-col justify-center relative overflow-y-auto">
+                <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 transition text-xl">
+                    <i class="fas fa-times"></i>
+                </button>
+                
+                <h3 id="modal-title" class="text-3xl font-serif font-bold text-emerald-950 mb-2">Product Name</h3>
+                <div class="flex items-center gap-3 mb-4">
+                    <span id="modal-price" class="text-2xl font-bold text-gold-600">1000 DA</span>
+                    <span id="modal-old-price" class="text-gray-400 line-through text-lg hidden">1400 DA</span>
+                </div>
+                
+                <div class="mb-6">
+                    <h4 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-2">Description</h4>
+                    <p id="modal-desc" class="text-gray-600 leading-relaxed">
+                        Full product description goes here...
+                    </p>
+                </div>
+
+                <div class="border-t border-gray-100 pt-6 mt-auto">
+                    <button id="modal-add-btn" class="w-full bg-emerald-900 text-white font-bold py-4 rounded-xl hover:bg-emerald-800 transition shadow-lg flex items-center justify-center gap-2">
+                        <i class="fas fa-cart-plus"></i> Add to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CART SIDEBAR -->
+    <div id="cart-sidebar" class="fixed inset-y-0 right-0 w-full md:w-[450px] bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-50 flex flex-col">
+        <!-- Cart Header -->
+        <div class="bg-emerald-950 text-white p-6 flex justify-between items-center shadow-md">
+            <h2 class="text-xl font-serif font-bold">Your Cart</h2>
+            <button onclick="toggleCart()" class="text-gray-300 hover:text-white"><i class="fas fa-times text-xl"></i></button>
+        </div>
+
+        <!-- Cart Items Container -->
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4 bg-gray-50">
+            <!-- Items injected via JS -->
+            <div class="text-center text-gray-400 mt-10">
+                <i class="fas fa-shopping-basket text-4xl mb-3 opacity-50"></i>
+                <p>Your cart is empty.</p>
+            </div>
+        </div>
+
+        <!-- Checkout Section -->
+        <div class="bg-white p-6 border-t border-gray-200 shadow-upper">
+            <div class="flex justify-between items-center mb-4 text-lg font-bold text-emerald-900">
+                <span>Total</span>
+                <span id="cart-total">0 DA</span>
+            </div>
+            
+            <button id="checkout-btn" onclick="showCheckoutForm()" class="w-full bg-gold-500 text-emerald-950 font-bold py-3 rounded-lg hover:bg-gold-400 transition shadow disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                Proceed to Checkout
+            </button>
+        </div>
+    </div>
+
+    <!-- CHECKOUT MODAL FORM -->
+    <div id="checkout-modal" class="modal hidden fixed inset-0 z-[60] flex items-center justify-center bg-black bg-opacity-80 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg p-8 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeCheckout()" class="absolute top-4 right-4 text-gray-400 hover:text-black"><i class="fas fa-times"></i></button>
+            
+            <h3 class="text-2xl font-serif font-bold text-emerald-950 mb-1">Shipping Details</h3>
+            <p class="text-sm text-gray-500 mb-6">Please enter your details for delivery in Algeria.</p>
+            
+            <form id="order-form" onsubmit="handleOrderSubmit(event)">
+                <div class="space-y-4">
+                    <!-- Full Name -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Full Name</label>
+                        <input type="text" id="client-name" required class="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-gold-500" placeholder="e.g. Ahmed Benali">
+                    </div>
+                    
+                    <!-- Phone -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Phone Number (DZ)</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-3 text-gray-500">+213</span>
+                            <input type="tel" id="client-phone" required pattern="[0-9]{9,10}" class="w-full border border-gray-300 rounded-lg p-3 pl-14 focus:outline-none focus:ring-2 focus:ring-gold-500" placeholder="550 12 34 56">
+                        </div>
+                    </div>
+
+                    <!-- Location Grid -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">Wilaya</label>
+                            <select id="client-wilaya" required class="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-gold-500 bg-white">
+                                <option value="">Select Wilaya</option>
+                                <option value="16-Alger">16 - Alger</option>
+                                <option value="31-Oran">31 - Oran</option>
+                                <option value="25-Constantine">25 - Constantine</option>
+                                <option value="02-Chlef">02 - Chlef</option>
+                                <option value="09-Blida">09 - Blida</option>
+                                <option value="19-Setif">19 - Setif</option>
+                                <!-- Simplified list for demo -->
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">Daira / City</label>
+                            <input type="text" id="client-daira" required class="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-gold-500" placeholder="e.g. Rouiba">
+                        </div>
+                    </div>
+
+                    <!-- Address -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Home Address / Desk</label>
+                        <textarea id="client-address" required rows="2" class="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-gold-500" placeholder="Cité 1500 logts, Bt A, Apt 4"></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-emerald-900 text-white font-bold py-4 rounded-lg mt-6 hover:bg-emerald-800 transition shadow-lg transform active:scale-95">
+                    Confirm Order
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL OVERLAY -->
+    <div id="admin-panel" class="fixed inset-0 z-[100] bg-gray-100 transform translate-y-full transition-transform duration-500 flex flex-col hidden">
+        <!-- Admin Header -->
+        <div class="bg-gray-900 text-white p-4 flex justify-between items-center shadow-lg">
+            <div class="flex items-center gap-3">
+                <i class="fas fa-shield-alt text-gold-400 text-2xl"></i>
+                <h2 class="text-xl font-bold">Admin Dashboard</h2>
+            </div>
+            <button onclick="toggleAdmin()" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded text-sm font-bold transition">Close Panel</button>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="flex-1 overflow-hidden flex flex-col md:flex-row">
+            <!-- Sidebar Filters -->
+            <div class="w-full md:w-64 bg-white border-r p-6 space-y-4">
+                <h3 class="font-bold text-gray-500 uppercase text-xs tracking-wider mb-4">Order Status</h3>
+                
+                <button onclick="filterOrders('all')" class="w-full text-left px-4 py-3 rounded-lg bg-gray-100 hover:bg-gray-200 font-medium text-gray-700 transition flex justify-between">
+                    All Orders <span id="count-all" class="bg-gray-300 text-xs px-2 py-1 rounded-full">0</span>
+                </button>
+                <button onclick="filterOrders('pending')" class="w-full text-left px-4 py-3 rounded-lg hover:bg-yellow-50 font-medium text-yellow-700 transition flex justify-between">
+                    Pending <span id="count-pending" class="bg-yellow-200 text-xs px-2 py-1 rounded-full">0</span>
+                </button>
+                <button onclick="filterOrders('delivered')" class="w-full text-left px-4 py-3 rounded-lg hover:bg-green-50 font-medium text-green-700 transition flex justify-between">
+                    Delivered <span id="count-delivered" class="bg-green-200 text-xs px-2 py-1 rounded-full">0</span>
+                </button>
+                <button onclick="filterOrders('cancelled')" class="w-full text-left px-4 py-3 rounded-lg hover:bg-red-50 font-medium text-red-700 transition flex justify-between">
+                    Cancelled <span id="count-cancelled" class="bg-red-200 text-xs px-2 py-1 rounded-full">0</span>
+                </button>
+            </div>
+
+            <!-- Table Area -->
+            <div class="flex-1 p-8 overflow-y-auto">
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-gray-50 border-b border-gray-200">
+                            <tr>
+                                <th class="p-4 text-xs font-bold text-gray-500 uppercase">ID / Time</th>
+                                <th class="p-4 text-xs font-bold text-gray-500 uppercase">Client Details</th>
+                                <th class="p-4 text-xs font-bold text-gray-500 uppercase">Location</th>
+                                <th class="p-4 text-xs font-bold text-gray-500 uppercase">Order</th>
+                                <th class="p-4 text-xs font-bold text-gray-500 uppercase">Total</th>
+                                <th class="p-4 text-xs font-bold text-gray-500 uppercase">Status</th>
+                                <th class="p-4 text-xs font-bold text-gray-500 uppercase">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-table-body" class="divide-y divide-gray-100">
+                            <!-- Orders Injected Here -->
+                            <tr>
+                                <td colspan="7" class="p-8 text-center text-gray-400">No orders found.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- DATA ---
+        const products = [
+            {
+                id: 1,
+                name: "Black Musk (Al-Aswad) الملكي",
+                arabic: "المسك الأسود",
+                price: 1000,
+                oldPrice: 1400,
+                image: "https://lh7-us.googleusercontent.com/acDxWdorAEygtbMTCci54ixtMJixAQIyi9oDiqGiAnkTzeBQf0Y5jb5SbGGwLwCNewnQUI2mXqmXZAQQ7VY6xfGCxQdzrdLg1OV-z0xiPQpbwXB-XImn4XPFddGorbV0z31bdBQBvPxiOlVg7D8d6T8",
+                description: "The authentic Royal Black Musk. Extracted from natural sources, known for its strong, purifying scent used for Sunnah and Roqya. Long-lasting fragrance that brings tranquility.",
+                isBestOffer: true,
+                badge: "BEST SELLER"
+            },
+            {
+                id: 2,
+                name: "Ramadan Velvet Carpet",
+                arabic: "سجادة صلاة فاخرة",
+                price: 2500,
+                oldPrice: null,
+                image: "https://cdn11.bigcommerce.com/s-up2oa/images/stencil/1280x1280/products/369/2177/Kubah_Mat_-_red__17801.1744703621.png?c=2",
+                description: "Experience premium comfort during your prayers. This thick, velvet prayer rug features intricate Islamic geometric patterns and memory foam padding for knee support.",
+                isBestOffer: false,
+                badge: "NEW"
+            },
+            {
+                id: 3,
+                name: "White Musk & Tasbih Set",
+                arabic: "طقم المسك الأبيض",
+                price: 1800,
+                oldPrice: 2200,
+                image: "https://zacshop.com/cdn/shop/files/s-l1200_4.webp?v=1693182031",
+                description: "A perfect gift set containing pure White Musk (Tahara) and a crystal handcrafted Tasbih. Soft, powdery scent suitable for daily use.",
+                isBestOffer: false,
+                badge: "GIFT SET"
+            }
+        ];
+
+        let cart = [];
+        // Simulated Database of Orders
+        let orders = [
+            {
+                id: "ORD-9921",
+                date: new Date().toLocaleString(),
+                client: { name: "Samir Boukhalfa", phone: "0550112233" },
+                location: { wilaya: "16-Alger", daira: "Bab Ezzouar", address: "Cité 5 Juillet, Bt 4" },
+                items: [{name: "Black Musk", qty: 2}],
+                total: 2000,
+                status: "pending"
+            }
+        ];
+
+        // --- DOM ELEMENTS ---
+        const productGrid = document.getElementById('product-grid');
+        const modal = document.getElementById('product-modal');
+        const cartSidebar = document.getElementById('cart-sidebar');
+        const cartItemsContainer = document.getElementById('cart-items');
+        const cartCountBadge = document.getElementById('cart-count');
+        const cartTotalDisplay = document.getElementById('cart-total');
+        const checkoutBtn = document.getElementById('checkout-btn');
+        const adminPanel = document.getElementById('admin-panel');
+        const ordersTableBody = document.getElementById('orders-table-body');
+
+        // --- INITIALIZATION ---
+        function init() {
+            renderProducts();
+            updateAdminStats();
+            renderOrders('all');
+        }
+
+        // --- RENDER FUNCTIONS ---
+        function renderProducts() {
+            productGrid.innerHTML = products.map(product => `
+                <div class="bg-white rounded-xl overflow-hidden shadow-lg border border-gray-100 card-hover transition duration-300 relative group">
+                    ${product.isBestOffer ? 
+                        `<div class="absolute top-4 right-4 bg-gold-500 text-emerald-950 text-xs font-bold px-3 py-1 rounded-full z-10 best-offer-badge shadow-lg">
+                            ${product.arabic}
+                        </div>` : ''}
+                    
+                    <div class="h-64 overflow-hidden cursor-pointer relative" onclick="openProductModal(${product.id})">
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-700">
+                        <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition duration-300 flex items-center justify-center">
+                            <span class="bg-white text-emerald-900 px-6 py-2 rounded-full font-bold opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition duration-300 shadow-xl">
+                                Quick View
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <h3 class="font-serif font-bold text-xl text-gray-900">${product.name}</h3>
+                                <p class="text-sm text-gold-600 font-arabic">${product.arabic}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center gap-3 my-4">
+                            <span class="text-2xl font-bold text-emerald-900">${product.price} DA</span>
+                            ${product.oldPrice ? `<span class="text-sm text-gray-400 line-through">${product.oldPrice} DA</span>` : ''}
+                            ${product.oldPrice ? `<span class="text-xs text-red-500 font-bold bg-red-50 px-2 py-1 rounded">Save ${product.oldPrice - product.price} DA</span>` : ''}
+                        </div>
+
+                        <button onclick="addToCart(${product.id})" class="w-full bg-emerald-950 text-white py-3 rounded-lg font-bold hover:bg-gold-500 hover:text-emerald-950 transition duration-300 shadow-md flex justify-center items-center gap-2">
+                            <i class="fas fa-shopping-cart"></i> Add to Cart
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderCart() {
+            cartCountBadge.innerText = cart.reduce((acc, item) => acc + item.qty, 0);
+            
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = `
+                    <div class="text-center text-gray-400 mt-10">
+                        <i class="fas fa-shopping-basket text-4xl mb-3 opacity-50"></i>
+                        <p>Your cart is empty.</p>
+                    </div>`;
+                checkoutBtn.disabled = true;
+                cartTotalDisplay.innerText = "0 DA";
+                return;
+            }
+
+            checkoutBtn.disabled = false;
+            let total = 0;
+
+            cartItemsContainer.innerHTML = cart.map(item => {
+                total += item.price * item.qty;
+                return `
+                <div class="flex items-center gap-4 bg-white p-3 rounded-lg shadow-sm border border-gray-100 animate-fade-in">
+                    <img src="${item.image}" class="w-16 h-16 object-cover rounded-md">
+                    <div class="flex-1">
+                        <h4 class="font-bold text-sm text-gray-800">${item.name}</h4>
+                        <p class="text-gold-600 text-xs">${item.price} DA</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-gray-100 rounded-lg p-1">
+                        <button onclick="updateQty(${item.id}, -1)" class="w-6 h-6 flex items-center justify-center text-gray-600 hover:bg-white rounded shadow-sm">-</button>
+                        <span class="text-sm font-bold w-4 text-center">${item.qty}</span>
+                        <button onclick="updateQty(${item.id}, 1)" class="w-6 h-6 flex items-center justify-center text-gray-600 hover:bg-white rounded shadow-sm">+</button>
+                    </div>
+                    <button onclick="removeFromCart(${item.id})" class="text-red-400 hover:text-red-600 ml-2">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+                `;
+            }).join('');
+
+            cartTotalDisplay.innerText = total.toLocaleString() + " DA";
+        }
+
+        function renderOrders(filter) {
+            let filteredOrders = orders;
+            if (filter !== 'all') {
+                filteredOrders = orders.filter(o => o.status === filter);
+            }
+
+            if (filteredOrders.length === 0) {
+                ordersTableBody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-gray-400">No orders found.</td></tr>`;
+                return;
+            }
+
+            ordersTableBody.innerHTML = filteredOrders.map(order => {
+                let statusColor = "";
+                if(order.status === 'pending') statusColor = "bg-yellow-100 text-yellow-800";
+                if(order.status === 'delivered') statusColor = "bg-green-100 text-green-800";
+                if(order.status === 'cancelled') statusColor = "bg-red-100 text-red-800";
+
+                return `
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="p-4 border-b">
+                        <span class="font-bold text-xs block">${order.id}</span>
+                        <span class="text-xs text-gray-400">${order.date}</span>
+                    </td>
+                    <td class="p-4 border-b">
+                        <div class="font-bold text-sm text-gray-800">${order.client.name}</div>
+                        <div class="text-xs text-gray-500">${order.client.phone}</div>
+                    </td>
+                    <td class="p-4 border-b">
+                        <div class="text-xs text-gray-700 font-bold">${order.location.wilaya}</div>
+                        <div class="text-xs text-gray-500">${order.location.daira}</div>
+                        <div class="text-xs text-gray-400 truncate max-w-[100px]" title="${order.location.address}">${order.location.address}</div>
+                    </td>
+                    <td class="p-4 border-b text-xs text-gray-600">
+                        ${order.items.map(i => `<div>${i.qty}x ${i.name}</div>`).join('')}
+                    </td>
+                    <td class="p-4 border-b font-bold text-emerald-700">
+                        ${order.total} DA
+                    </td>
+                    <td class="p-4 border-b">
+                        <span class="px-2 py-1 rounded-full text-xs font-bold uppercase ${statusColor}">
+                            ${order.status}
+                        </span>
+                    </td>
+                    <td class="p-4 border-b">
+                        <div class="flex gap-2">
+                            <button onclick="updateOrderStatus('${order.id}', 'delivered')" class="text-green-600 hover:bg-green-100 p-2 rounded" title="Mark Delivered"><i class="fas fa-check"></i></button>
+                            <button onclick="updateOrderStatus('${order.id}', 'cancelled')" class="text-red-600 hover:bg-red-100 p-2 rounded" title="Cancel"><i class="fas fa-times"></i></button>
+                        </div>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        function updateAdminStats() {
+            document.getElementById('count-all').innerText = orders.length;
+            document.getElementById('count-pending').innerText = orders.filter(o => o.status === 'pending').length;
+            document.getElementById('count-delivered').innerText = orders.filter(o => o.status === 'delivered').length;
+            document.getElementById('count-cancelled').innerText = orders.filter(o => o.status === 'cancelled').length;
+        }
+
+        // --- INTERACTIONS ---
+
+        // Product Modal Logic
+        function openProductModal(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            document.getElementById('modal-img').src = product.image;
+            document.getElementById('modal-title').innerText = product.name;
+            document.getElementById('modal-desc').innerText = product.description;
+            document.getElementById('modal-price').innerText = product.price + " DA";
+            
+            const oldPriceEl = document.getElementById('modal-old-price');
+            if(product.oldPrice) {
+                oldPriceEl.innerText = product.oldPrice + " DA";
+                oldPriceEl.classList.remove('hidden');
+            } else {
+                oldPriceEl.classList.add('hidden');
+            }
+
+            // Setup Add to Cart button on modal
+            const btn = document.getElementById('modal-add-btn');
+            btn.onclick = () => {
+                addToCart(product.id);
+                closeModal();
+            };
+
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.classList.add('visible'), 10);
+        }
+
+        function closeModal() {
+            modal.classList.remove('visible');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        // Cart Logic
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            if (sidebar.classList.contains('translate-x-full')) {
+                sidebar.classList.remove('translate-x-full');
+            } else {
+                sidebar.classList.add('translate-x-full');
+            }
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const existing = cart.find(item => item.id === id);
+
+            if (existing) {
+                existing.qty++;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+            renderCart();
+            showToast(`Added ${product.name} to cart`);
+            
+            // Open cart automatically on add
+            const sidebar = document.getElementById('cart-sidebar');
+            if (sidebar.classList.contains('translate-x-full')) {
+                sidebar.classList.remove('translate-x-full');
+            }
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            renderCart();
+        }
+
+        function updateQty(id, change) {
+            const item = cart.find(i => i.id === id);
+            if (item) {
+                item.qty += change;
+                if (item.qty <= 0) {
+                    removeFromCart(id);
+                } else {
+                    renderCart();
+                }
+            }
+        }
+
+        // Checkout & Admin Logic
+        function showCheckoutForm() {
+            toggleCart(); // close sidebar
+            const coModal = document.getElementById('checkout-modal');
+            coModal.classList.remove('hidden');
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkout-modal').classList.add('hidden');
+        }
+
+        function handleOrderSubmit(e) {
+            e.preventDefault();
+            
+            // Collect Data
+            const name = document.getElementById('client-name').value;
+            const phone = document.getElementById('client-phone').value;
+            const wilaya = document.getElementById('client-wilaya').value;
+            const daira = document.getElementById('client-daira').value;
+            const address = document.getElementById('client-address').value;
+            
+            // Calculate total
+            const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+            // Create Order Object
+            const newOrder = {
+                id: "ORD-" + Math.floor(Math.random() * 10000),
+                date: new Date().toLocaleString(),
+                client: { name, phone },
+                location: { wilaya, daira, address },
+                items: cart.map(i => ({name: i.name, qty: i.qty})),
+                total: total,
+                status: 'pending' // Default status
+            };
+
+            // Add to "Database"
+            orders.unshift(newOrder); // Add to top
+
+            // Reset UI
+            cart = [];
+            renderCart();
+            closeCheckout();
+            updateAdminStats();
+            renderOrders('all'); // Refresh admin table
+            
+            // Reset Form
+            document.getElementById('order-form').reset();
+
+            showToast("Order placed successfully! We will call you soon.");
+        }
+
+        // Admin Panel Logic
+        function toggleAdmin() {
+            const panel = document.getElementById('admin-panel');
+            if(panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+                // Allow browser to render display:flex before animating transform
+                setTimeout(() => {
+                    panel.classList.remove('translate-y-full');
+                }, 10);
+            } else {
+                panel.classList.add('translate-y-full');
+                setTimeout(() => {
+                    panel.classList.add('hidden');
+                }, 500);
+            }
+        }
+
+        function filterOrders(status) {
+            renderOrders(status);
+        }
+
+        function updateOrderStatus(id, newStatus) {
+            const order = orders.find(o => o.id === id);
+            if(order) {
+                order.status = newStatus;
+                updateAdminStats();
+                // Re-render based on current view context, simplest is all or refresh current
+                renderOrders('all'); 
+                showToast(`Order ${id} marked as ${newStatus}`);
+            }
+        }
+
+        // Utility: Toast Notification
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.remove('translate-x-full');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+            }, 3000);
+        }
+
+        // Run Init
+        init();
+
+    </script>
+</body>
+</html>
